@@ -1,0 +1,15 @@
+Bueno, la idea general del trabajo es pronosticar la demanda diaria de energía eléctrica para el verano 2026/27, estudiar cuánto aporta conocer la temperatura y estimar mediante Montecarlo la probabilidad de superar el récord histórico de demanda.
+
+Primero hice un análisis exploratorio de los datos de CAMMESA. Descomposición de la serie en tendencia y estacionalidad, análisis espectral mediante Fourier, relación entre demanda y temperatura, etc. Se ven claramente dos ciclos: el anual (con máximos en verano e invierno) y el semanal. Para incorporar la temperatura usé grados-día (HDD y CDD), que permiten representar el aumento de demanda tanto por frío como por calor, incluyendo el efecto acumulado de los días anteriores.
+
+Después viene la identificación y construcción de los modelos, siguiendo más o menos la metodología de Box-Jenkins que vimos en clase. Se usa ADF, ACF y PACF para estudiar la serie y decidir si hace falta diferenciarla. Se seleccionan mediante BIC la cantidad de armónicos de Fourier (2), los rezagos de temperatura (2) y los órdenes del SARIMA. Finalmente se hace un diagnóstico de los residuos para verificar que no quede autocorrelación significativa.
+
+Se comparan cuatro modelos: uno ingenuo estacional (como referencia), un SARIMA sin temperatura, un SARIMAX con temperatura y Prophet. Con el test de razón de verosimilitud (LLR) se comprueba que incorporar la temperatura mejora muchísimo el ajuste.
+
+Para evaluar la capacidad predictiva se hace un backtesting sobre cuatro veranos anteriores, dos de validación y dos de prueba. El problema interesante acá es que, si queremos pronosticar a cinco meses, no conocemos la temperatura futura. Por eso se hacen dos experimentos: uno suponiendo que conocemos perfectamente la temperatura (oráculo) y otro más realista, usando escenarios de temperaturas de veranos históricos de Open-Meteo, corregidos por la tendencia de calentamiento.
+
+Lo interesante de los resultados es que conocer la temperatura reduce prácticamente a la mitad el error de predicción (MAPE del 4%), pero usando escenarios climáticos la mejora respecto del modelo sin temperatura es bastante más modesta (7,8% contra 8,3%). Sin embargo, la energía total consumida durante el verano se puede pronosticar bastante bien.
+
+Por último, el Montecarlo. Se generan miles de posibles trayectorias de demanda combinando dos fuentes de incertidumbre: los distintos escenarios históricos de temperatura y las realizaciones aleatorias del proceso SARIMA ajustado. Con eso se construyen distribuciones de probabilidad, bandas de predicción y estimaciones de energía mensual, picos de demanda, días críticos, etc.
+
+Para el verano 2026/27 se obtiene una probabilidad de superar el récord histórico de aproximadamente el 15%. También se estudia la sensibilidad de este resultado a los escenarios climáticos elegidos y qué proporción de la incertidumbre del pronóstico se debe a desconocer la temperatura futura.
